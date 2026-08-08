@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Globo Sorteador - Bingo Do Cometa Nordestino</title>
+  <style>
+    :root {
+      --primary: #d97706;
+      --primary-hover: #b45309;
+      --bg-color: #fef3c7;
+      --card-bg: #ffffff;
+      --text-color: #1f2937;
+      --drawn-bg: #059669;
+      --drawn-text: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      background: var(--card-bg);
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      max-width: 600px;
+      width: 100%;
+      text-align: center;
+    }
+
+    h1 {
+      color: var(--primary);
+      font-size: 1.8rem;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    p.subtitle {
+      font-size: 0.95rem;
+      color: #6b7280;
+      margin-bottom: 20px;
+    }
+
+    /* Display do número sorteado */
+    .drawn-display {
+      width: 130px;
+      height: 130px;
+      background: var(--primary);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 3.5rem;
+      font-weight: bold;
+      margin: 0 auto 20px auto;
+      box-shadow: 0 8px 20px rgba(217, 119, 6, 0.4);
+      transition: transform 0.2s ease;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .btn {
+      flex: 1;
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-reset {
+      background-color: #ef4444;
+    }
+
+    .btn-reset:hover {
+      background-color: #dc2626;
+    }
+
+    /* Grid do Painel Geral (1 a 75) */
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 6px;
+      margin-top: 15px;
+    }
+
+    .ball {
+      aspect-ratio: 1;
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: bold;
+      color: #9ca3af;
+    }
+
+    .ball.drawn {
+      background-color: var(--drawn-bg);
+      color: var(--drawn-text);
+      border-color: var(--drawn-bg);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Globo do Cometa</h1>
+    <p class="subtitle">Painel de Controle e Sorteio</p>
+
+    <!-- Bola em destaque -->
+    <div class="drawn-display" id="currentBall">--</div>
+
+    <!-- Botões -->
+    <div class="controls">
+      <button class="btn" id="drawBtn" onclick="drawNumber()">Sortear Número</button>
+      <button class="btn btn-reset" onclick="resetGame()">Reiniciar</button>
+    </div>
+
+    <!-- Painel Geral -->
+    <h3>Histórico de Números Sorteados (<span id="count">0</span>/75)</h3>
+    <div class="history-grid" id="historyGrid"></div>
+  </div>
+
+  <script>
+    let availableNumbers = [];
+    let drawnNumbers = [];
+
+    // Inicializa os 75 números no Globo
+    function initGame() {
+      availableNumbers = Array.from({ length: 75 }, (_, i) => i + 1);
+      drawnNumbers = [];
+      document.getElementById('currentBall').textContent = '--';
+      document.getElementById('count').textContent = '0';
+      document.getElementById('drawBtn').disabled = false;
+      renderGrid();
+    }
+
+    // Desenha o painel estático com os 75 números
+    function renderGrid() {
+      const grid = document.getElementById('historyGrid');
+      grid.innerHTML = '';
+
+      for (let i = 1; i <= 75; i++) {
+        const ball = document.createElement('div');
+        ball.classList.add('ball');
+        ball.id = `ball-${i}`;
+        ball.textContent = i;
+
+        if (drawnNumbers.includes(i)) {
+          ball.classList.add('drawn');
+        }
+
+        grid.appendChild(ball);
+      }
+    }
+
+    // Função para sortear sem repetição
+    function drawNumber() {
+      if (availableNumbers.length === 0) {
+        alert('Todos os 75 números já foram sorteados!');
+        return;
+      }
+
+      // Escolha aleatória no array de disponíveis
+      const randomIndex = Math.floor(Math.random() * availableNumbers.length);
+      const drawn = availableNumbers.splice(randomIndex, 1)[0];
+      
+      drawnNumbers.push(drawn);
+
+      // Atualiza interface
+      const display = document.getElementById('currentBall');
+      display.textContent = drawn;
+      
+      // Efeito de animação rápido
+      display.style.transform = 'scale(1.1)';
+      setTimeout(() => display.style.transform = 'scale(1)', 150);
+
+      document.getElementById(`ball-${drawn}`).classList.add('drawn');
+      document.getElementById('count').textContent = drawnNumbers.length;
+
+      if (availableNumbers.length === 0) {
+        document.getElementById('drawBtn').disabled = true;
+      }
+    }
+
+    function resetGame() {
+      if (confirm('Tem certeza que deseja reiniciar o sorteio?')) {
+        initGame();
+      }
+    }
+
+    // Inicia ao carregar a página
+    initGame();
+  </script>
+
+</body>
+</html>
